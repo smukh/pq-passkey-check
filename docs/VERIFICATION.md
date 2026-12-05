@@ -9,7 +9,7 @@ Version 0.1.0. Tests run December 5, 2026 on macOS 26.3.
 | Node 24.23.0 core / CLI / preview tests | 53 passed, 0 failed | Parsing, real cryptographic verification, negative cases, portable execution, configuration inspection, preview path containment and request handling |
 | Native OpenSSL interoperation | ML-DSA-44/65/87 pass in both directions | JavaScript signatures verify in an independent native engine; native signatures verify in JavaScript |
 | Node 20.20.2 core / CLI tests | 49 passed; 3 native-ML-DSA interop cases skipped | Portable CLI works on the supported Node 20 line; native ML-DSA checks require Node 24 and pass there |
-| Browser suite, Playwright 1.65.2 | 33 passed, 3 explicit skips, 0 failures | Responsive UI, consent, cancellation, exact error semantics, synthetic PQ flows, tampering and fallback rejection, sanitized exports |
+| Browser suite, Playwright 1.65.2 | 36 passed, 3 explicit skips, 0 failures | Responsive UI, missing WebAuthn, consent, cancellation, exact error semantics, synthetic PQ flows, tampering and fallback rejection, sanitized exports |
 | Chromium actual WebAuthn | ES256 registration and authentication passed using CDP's virtual authenticator | Browser-mediated classical baseline, with actual WebAuthn API handling; not physical hardware |
 | Browser PQ test fixtures | ML-DSA UI flows passed in Chromium, Firefox and WebKit | Real PQ verification exercised with synthetic credentials; not actual PQ authenticator support |
 | Accessibility | Full axe checks passed in Chromium and WebKit, including idle, mobile and verified-result states | No violations detected by those automated scans; not a full manual accessibility audit |
@@ -21,7 +21,9 @@ Version 0.1.0. Tests run December 5, 2026 on macOS 26.3.
 
 1. Firefox cannot use Chromium CDP's virtual-authenticator interface, so the actual ES256 CDP case is Chromium-only.
 2. WebKit cannot use that interface either; the same case is skipped there.
-3. axe reproducibly crashes Firefox 159 on this macOS 26.3 host, including with tracing off, contrast checking disabled, and focused controls blurred. The dedicated accessibility case is explicitly skipped on macOS Firefox. Its functional tests remain active and pass. No Firefox automated accessibility pass is claimed. On other operating systems, the scanner case remains enabled.
+3. axe crashes Playwright Firefox 159 on macOS and Linux. The dedicated accessibility case is explicitly skipped for Firefox; its functional tests remain active. No Firefox automated accessibility pass is claimed.
+
+CI runs Chromium and Firefox on Linux, and WebKit on macOS. The first Linux WebKit run left the probe unavailable and could not exercise these ceremonies. The missing-API state is covered separately. The first Linux-only CI run exposed both this environment limit and the Firefox scanner crash; the workflow uses the platforms above for functional coverage.
 
 The skips are visible in the test output and source. They are not counted as passes. Real PQ password-manager and physical-key integrations remain unverified.
 

@@ -9,13 +9,13 @@
     "skipped": 0
   },
   "browser": {
-    "passed": 33,
+    "passed": 36,
     "failed": 0,
     "skipped": 3,
     "skip_reasons": [
       "Chromium-only CDP test skipped in Firefox",
       "Chromium-only CDP test skipped in WebKit",
-      "axe crashes macOS Firefox; dedicated accessibility case skipped"
+      "axe crashes Playwright Firefox on macOS and Linux; dedicated accessibility case skipped"
     ]
   },
   "known_dependency_vulnerabilities": 0,

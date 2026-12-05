@@ -6,6 +6,16 @@ import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import { makeFixture } from '../../src/self-test.mjs';
 import { concat, fromBase64, toBase64, sha256 } from '../../src/core.mjs';
 
+test('unavailable WebAuthn is explained and cannot start a test', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'PublicKeyCredential', { value: undefined, configurable: true }));
+  await page.goto('/');
+  await expect(page.locator('#result-heading')).toHaveText('WebAuthn is unavailable here.');
+  await page.getByLabel('I understand').check();
+  await expect(page.getByRole('button', { name: 'Create test passkey' })).toBeDisabled();
+  await expect(page.locator('#status')).toHaveText('Inconclusive');
+  await expect(page.getByRole('button', { name: 'Download JSON report' })).toBeHidden();
+});
+
 test('page is responsive and requires informed consent', async ({ page, browserName }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('post-quantum');
@@ -106,11 +116,10 @@ test('authentication cancellation remains inconclusive after valid registration'
   await page.getByRole('button', { name: 'Verify sign-in' }).click(); await expect(page.locator('#status')).toHaveText('Inconclusive');
 });
 
-// The scanner crashes this Firefox 159/macOS 26.3 host even with tracing off,
-// contrast disabled, and native controls blurred. Keep functional tests active,
-// and record the missing scanner coverage as a separate explicit skip.
+// The scanner crashes Playwright Firefox 159 on macOS and Linux. Keep all
+// functional tests active and expose the missing scanner coverage as a skip.
 test('automated accessibility covers idle, mobile and verified-result states', async ({ page, browserName }) => {
-  test.skip(browserName === 'firefox' && process.platform === 'darwin', 'axe crashes the Firefox page on the local macOS host; no Firefox accessibility pass is claimed.');
+  test.skip(browserName === 'firefox', 'axe crashes Playwright Firefox 159 on macOS and Linux; no Firefox accessibility pass is claimed.');
   await syntheticPQ(page); await page.goto('/');
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
