@@ -1,0 +1,32 @@
+import { build as bundle } from 'esbuild';
+import { chmod, readFile, writeFile, mkdir, copyFile, rm, cp } from 'node:fs/promises';
+const outfile = 'skills/check-pq-passkeys/scripts/pq-check.mjs';
+await bundle({ entryPoints: ['src/cli.mjs'], outfile, bundle: true, platform: 'node', format: 'esm', target: 'node20.19', legalComments: 'eof', minify: false });
+await chmod(outfile, 0o755);
+const packages = ['@noble/post-quantum', '@noble/ciphers', '@noble/curves', '@noble/hashes', 'cborg'];
+let notices = '# Third-party software notices\n\nThe portable CLI and browser bundle include portions of the following packages. Their licenses remain in force.\n';
+for (const name of packages) {
+  const pkg = JSON.parse(await readFile(`node_modules/${name}/package.json`, 'utf8'));
+  const license = await readFile(`node_modules/${name}/LICENSE`, 'utf8');
+  notices += `\n## ${name} ${pkg.version}\n\n${license}\n`;
+}
+notices = notices.trimEnd() + '\n';
+await writeFile('THIRD-PARTY-NOTICES.md', notices);
+await copyFile('LICENSE', 'skills/check-pq-passkeys/LICENSE');
+await writeFile('skills/check-pq-passkeys/THIRD-PARTY-NOTICES.md', notices);
+await rm('dist', { recursive: true, force: true });
+await mkdir('dist/assets', { recursive: true });
+await mkdir('dist/web', { recursive: true });
+await bundle({ entryPoints: ['web/app.mjs'], outfile: 'dist/assets/app.js', bundle: true, platform: 'browser', format: 'esm', target: 'es2022', loader: { '.woff2': 'file' }, assetNames: 'fonts/[name]-[hash]', minify: true, legalComments: 'eof' });
+const sourceHtml = await readFile('index.html', 'utf8');
+await writeFile('dist/index.html', sourceHtml.replace('src="./web/app.mjs"', 'src="./assets/app.js"').replace('</head>', '  <link rel="stylesheet" href="./assets/app.css">\n</head>'));
+await copyFile('web/icon.svg', 'dist/web/icon.svg');
+await cp('web/fonts', 'dist/web/fonts', { recursive: true });
+await mkdir('dist/downloads', { recursive: true });
+await copyFile(outfile, 'dist/downloads/pq-check.mjs');
+await copyFile('skills/check-pq-passkeys/SKILL.md', 'dist/downloads/SKILL.md');
+for (const path of ['README.md', 'COMPATIBILITY.md', 'LICENSE', 'THIRD-PARTY-NOTICES.md', 'docs/SECURITY-MODEL.md']) await copyFile(path, `dist/downloads/${path.split('/').at(-1)}`);
+await writeFile('dist/.nojekyll', '');
+const index = await readFile('dist/index.html', 'utf8');
+if (index.includes('src="/assets') || index.includes('href="/assets')) throw new Error('Build must use relative paths for GitHub Pages.');
+console.log('Web app and portable skill CLI built.');

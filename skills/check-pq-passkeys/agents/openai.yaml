@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check PQ Passkeys"
+  short_description: "Verify passkey configuration and PQ evidence"
+  default_prompt: "Use $check-pq-passkeys to check our WebAuthn options and explain what evidence is still needed for post-quantum passkey compatibility."

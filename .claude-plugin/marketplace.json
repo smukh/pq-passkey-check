@@ -1,0 +1,14 @@
+{
+  "name": "pq-passkey-check",
+  "owner": {
+    "name": "smukh"
+  },
+  "plugins": [
+    {
+      "name": "pq-passkey-check",
+      "source": "./",
+      "description": "Test passkey configuration and post-quantum signature evidence."
+    }
+  ],
+  "description": "Offline passkey configuration checks and post-quantum verification evidence for coding agents."
+}

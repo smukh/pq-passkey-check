@@ -1,0 +1,20 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.DS_Store
+.env*
+!.env.example
+*.tgz
+work/
+
+# Local notes, captures and key material
+implementation-notes.md
+captures/
+audit-reports/
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.log

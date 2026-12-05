@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-05",
+  "host": "macOS 26.3",
+  "node": "24.23.0",
+  "playwright": "1.65.2",
+  "core_cli_server": {
+    "passed": 53,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "passed": 33,
+    "failed": 0,
+    "skipped": 3,
+    "skip_reasons": [
+      "Chromium-only CDP test skipped in Firefox",
+      "Chromium-only CDP test skipped in WebKit",
+      "axe crashes macOS Firefox; dedicated accessibility case skipped"
+    ]
+  },
+  "known_dependency_vulnerabilities": 0,
+  "registry_signatures": {
+    "invalid": 0,
+    "missing": 0
+  },
+  "real_pq_authenticator": "not-tested",
+  "client_evidence": "See COMPATIBILITY.md; discovery and packaging do not establish invocation.",
+  "version": "0.1.0"
+}
